@@ -33,6 +33,11 @@ app.get('/responsables', (req, res) => {
 //Rutas de tareas
 app.use('/api/tareas', tasksRouter);
 
+app.get('/estados', (req, res) => {
+    if (!req.session?.usuario) return res.redirect('/login/');
+    res.sendFile(path.join(frontendPath, 'estados.html'));
+});
+
 // Archivos del Login
 app.use('/login', express.static(frontendPath));
 
