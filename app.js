@@ -53,6 +53,15 @@ app.get('/projects', (req, res) => {
     res.sendFile(path.join(frontendPath, 'projects.html'));
 });
 
+// Dashboard
+app.get('/dashboard', (req, res) => {
+    if (!req.session?.usuario) {
+        return res.redirect('/login/');
+    }
+
+    res.sendFile(path.join(frontendPath, 'dashboard', 'dashboard.html'));
+});
+
 // Ruta principal
 app.get('/', (req, res) => {
     res.status(200).json({
