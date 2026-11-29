@@ -358,6 +358,35 @@ router.put('/:id', validarId, async (req, res) => {
 });
 
 
+// Cambiar únicamente el estado, conservando los demás datos de la tarea.
+router.patch('/:id/estado', validarId, async (req, res) => {
+    const estado = req.body?.estado;
+    if (!ESTADOS_TAREA.includes(estado)) {
+        return res.status(400).json({ mensaje: 'El estado de la tarea no es válido.' });
+    }
+
+    try {
+        const [resultado] = await pool.execute(
+            `UPDATE tareas t
+             INNER JOIN proyectos p ON t.id_proyecto = p.id_proyecto
+             SET t.estado = ?
+             WHERE t.id_tarea = ? AND p.id_usuario = ?`,
+            [estado, req.taskId, req.session.usuario.id_usuario]
+        );
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensaje: 'Tarea no encontrada.' });
+        }
+        res.json({
+            mensaje: 'Estado actualizado correctamente.',
+            id_tarea: req.taskId,
+            estado
+        });
+    } catch (error) {
+        console.error('Error al cambiar estado:', error);
+        res.status(500).json({ mensaje: 'No se pudo actualizar el estado de la tarea.' });
+    }
+});
+
 // ELIMINAR TAREA
 router.delete('/:id', validarId, async (req, res) => {
     try {
